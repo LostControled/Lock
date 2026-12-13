@@ -1,0 +1,75 @@
+name: Build RebootNow
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - one-click-reboot
+    paths:
+      - "RebootNow/**"
+      - ".github/workflows/build-reboot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew install xcodegen ldid
+
+      - name: Generate Xcode project
+        run: |
+          cd RebootNow
+          xcodegen generate
+
+      - name: Build iOS app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project RebootNow/RebootNow.xcodeproj \
+            -scheme RebootNow \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build and embed reboot helper
+        run: |
+          set -euo pipefail
+          APP="build/DerivedData/Build/Products/Release-iphoneos/RebootNow.app"
+          test -d "$APP"
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -isysroot "$SDK" \
+            -miphoneos-version-min=16.0 \
+            -framework Foundation \
+            RebootNow/RebootRootHelper/main.m \
+            -o "$APP/RebootRootHelper"
+          chmod 755 "$APP/RebootRootHelper"
+
+          ldid -SRebootNow/RebootRootHelper/entitlements.plist "$APP/RebootRootHelper"
+          ldid -SRebootNow/entitlements.plist "$APP/RebootNow"
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0" "$APP/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER}" "$APP/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${GITHUB_RUN_NUMBER}" "$APP/Info.plist"
+
+          rm -rf Payload RebootNow.tipa
+          mkdir Payload
+          cp -R "$APP" Payload/RebootNow.app
+          /usr/bin/zip -qry RebootNow.tipa Payload
+          test -s RebootNow.tipa
+
+      - name: Upload TIPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RebootNow-tipa
+          path: RebootNow.tipa
+          if-no-files-found: error
