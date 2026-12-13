@@ -1,5 +1,6 @@
+#include <stdio.h>
+#include <sys/sysctl.h>
 #import <Foundation/Foundation.h>
-#import <sys/reboot.h>
 
 int main(int argc, char *argv[], char *envp[]) {
     @autoreleasepool {
