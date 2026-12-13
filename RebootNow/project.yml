@@ -8,8 +8,7 @@ targets:
     platform: iOS
     sources:
       - Sources
-    resources:
-      - path: Assets.xcassets
+      - Assets.xcassets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lostcontroled.rebootnow
