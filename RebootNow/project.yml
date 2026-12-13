@@ -1,0 +1,22 @@
+name: RebootNow
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  RebootNow:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lostcontroled.rebootnow
+        PRODUCT_NAME: RebootNow
+        INFOPLIST_KEY_CFBundleDisplayName: 一键重启
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/RebootNow-Bridging-Header.h
+        CODE_SIGNING_ALLOWED: NO
+        ENABLE_BITCODE: NO
