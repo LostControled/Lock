@@ -1,10 +1,12 @@
 # 一键重启（RebootNow）
 
-一个面向 TrollStore 的极简 iOS / iPadOS 整机重启工具。
+面向 TrollStore 的极简 iOS / iPadOS 整机重启工具。
 
 ## 使用方式
 
-安装 TIPA 后，点击桌面上的“一键重启”图标，即调用系统级重启 helper，重启整台设备。没有设置页、菜单或锁屏功能。
+打开 App 后点击「重启设备」，再在确认框中选择「确认重启」才会执行整机重启；选择「取消」不会执行。
+
+桌面名称：一键重启。使用独立设计的蓝色重启图标。
 
 ## 要求
 
@@ -14,9 +16,8 @@
 
 ## 实现来源
 
-本项目基于 [RebootTools 1.2.1](https://github.com/DevelopCubeLab/RebootTools/tree/1.2.1) 的整机重启实现进行精简：
-- 使用 posix_spawnattr_set_persona_np 设置 persona 99 / uid 0 启动独立 helper。
-- helper 调用 reboot(0) 执行整机重启。
-- 保留上游 Apache License 2.0 授权与署名要求。
+重启 Helper 基于 RebootTools 1.2.1 精简，使用 persona 99 / uid 0 启动独立 helper，并调用 reboot(0)。保留上游 Apache License 2.0，见本目录 LICENSE。
 
-上游作者及项目：DevelopCubeLab / RebootTools。完整许可证见本目录 LICENSE。
+## 构建
+
+GitHub Actions 的 Build RebootNow 自动构建 TIPA；成功后从 Artifacts 下载 RebootNow-tipa。
