@@ -24,7 +24,8 @@ context.setStrokeColor(NSColor.white.withAlphaComponent(0.22).cgColor)
 context.setLineWidth(8)
 context.strokeEllipse(in: circle.insetBy(dx: 4, dy: 4))
 let symbol = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: "Reboot")!
-let symbolImage = symbol.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 430, weight: .medium))!
+let symbolConfig = NSImage.SymbolConfiguration(pointSize: 430, weight: .medium).applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
+let symbolImage = symbol.withSymbolConfiguration(symbolConfig)!
 let s = symbolImage.size
 symbolImage.draw(in: CGRect(x: (1024-s.width)/2, y: (1024-s.height)/2, width: s.width, height: s.height), from: .zero, operation: .sourceOver, fraction: 1)
 context.restoreGState()
